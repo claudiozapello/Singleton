@@ -1,0 +1,130 @@
+class Labirinto(val mapa: Array<CharArray>, val entrada: Pair<Int, Int>, val saida: Pair<Int, Int>) {
+    
+    fun getLargura(): Int = mapa[0].size
+    
+    fun getAltura(): Int = mapa.size
+
+    fun eParede(linha: Int, coluna: Int): Boolean {
+        return mapa[linha][coluna] == '#'
+    }
+
+    fun renderizar(): String {
+        return mapa.joinToString("\n") { linha -> linha.joinToString(" ") }
+    }
+}
+
+
+
+class Jogador(var linha: Int, var coluna: Int) {
+    
+    fun mover(direcao: Char, labirinto: Labirinto): Boolean {
+        var novaLinha = linha
+        var novaColuna = coluna
+
+        when (direcao.toUpperCase()) {
+            'N' -> novaLinha--
+            'S' -> novaLinha++
+            'L' -> novaColuna++
+            'O' -> novaColuna--
+        }
+
+        if (novaLinha >= 0 && novaLinha < labirinto.getAltura() &&
+            novaColuna >= 0 && novaColuna < labirinto.getLargura() &&
+            !labirinto.eParede(novaLinha, novaColuna)) {
+            
+            linha = novaLinha
+            coluna = novaColuna
+            return true
+        }
+        return false
+    }
+}
+
+
+
+object GeradorDeLabirinto {
+
+    private const val MAPAS_PARA_VITORIA = 5
+    var mapasVencidos = 0
+
+    fun gerarNovoLabirinto(): Labirinto {
+        mapasVencidos++
+        
+        val mapa = arrayOf(
+            charArrayOf('#', '#', '#', '#', '#'),
+            charArrayOf('#', 'E', ' ', 'S', '#'),
+            charArrayOf('#', ' ', ' ', ' ', '#'),
+            charArrayOf('#', '#', '#', '#', '#')
+        )
+        val entrada = Pair(1, 1)
+        val saida = Pair(1, 3)
+
+        println("Gerando o mapa ${mapasVencidos}...")
+        return Labirinto(mapa, entrada, saida)
+    }
+
+    fun verificarVitoriaTotal(): Boolean {
+        return mapasVencidos >= MAPAS_PARA_VITORIA
+    }
+}
+
+
+
+object GeradorDeLabirinto {
+
+    private const val MAPAS_PARA_VITORIA = 5
+    var mapasVencidos = 0
+
+    fun gerarNovoLabirinto(): Labirinto {
+        mapasVencidos++
+        
+        val mapa = arrayOf(
+            charArrayOf('#', '#', '#', '#', '#'),
+            charArrayOf('#', 'E', ' ', 'S', '#'),
+            charArrayOf('#', ' ', ' ', ' ', '#'),
+            charArrayOf('#', '#', '#', '#', '#')
+        )
+        val entrada = Pair(1, 1)
+        val saida = Pair(1, 3)
+
+        println("Gerando o mapa ${mapasVencidos}...")
+        return Labirinto(mapa, entrada, saida)
+    }
+
+    fun verificarVitoriaTotal(): Boolean {
+        return mapasVencidos >= MAPAS_PARA_VITORIA
+    }
+}
+
+
+import kotlin.concurrent.thread
+
+class Cronometro {
+    
+    private var estaRodando = false
+    var segundos = 0
+    private var thread: Thread? = null
+
+    fun iniciar() {
+        if (!estaRodando) {
+            estaRodando = true
+            thread = thread(start = true) {
+                while (estaRodando) {
+                    Thread.sleep(1000)
+                    segundos++
+                }
+            }
+        }
+    }
+
+    fun parar() {
+        estaRodando = false
+        thread?.join()
+    }
+    
+    fun getTempoFormatado(): String {
+        val min = segundos / 60
+        val seg = segundos % 60
+        return String.format("%02d:%02d", min, seg)
+    }
+}
